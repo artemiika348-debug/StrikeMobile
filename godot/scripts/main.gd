@@ -32,31 +32,65 @@ func _ready() -> void:
 func _build_world() -> void:
     var env := WorldEnvironment.new()
     var e := Environment.new()
-    e.background_mode = Environment.BG_COLOR
-    e.background_color = Color(0.045, 0.06, 0.085)
+    e.background_mode = Environment.BG_SKY
     e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    e.ambient_light_color = Color(0.65, 0.72, 0.85)
-    e.ambient_light_energy = 0.8
+    e.ambient_light_color = Color(0.62, 0.69, 0.78)
+    e.ambient_light_energy = 0.75
+    e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    e.tonemap_exposure = 1.05
+    e.tonemap_white = 5.0
+    e.ssr_enabled = true
+    e.ssr_max_steps = 32
+    e.ssao_enabled = true
+    e.ssao_radius = 1.5
+    e.ssao_intensity = 1.3
+    e.ssil_enabled = true
+    e.ssil_radius = 3.0
+    e.ssil_intensity = 0.55
+    e.glow_enabled = true
+    e.glow_intensity = 0.25
+    e.fog_enabled = true
+    e.fog_light_color = Color(0.54,0.62,0.72)
+    e.fog_density = 0.006
     env.environment = e
     add_child(env)
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -30, 0)
-    sun.light_energy = 1.4
+    sun.light_energy = 1.65
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 55.0
     add_child(sun)
-    _box(Vector3(0, -0.5, 0), Vector3(44, 1, 44), Color(0.17, 0.2, 0.23))
+    var sky := Sky.new()
+    var sky_mat := ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color = Color(0.12,0.22,0.38)
+    sky_mat.sky_horizon_color = Color(0.58,0.66,0.72)
+    sky_mat.ground_bottom_color = Color(0.12,0.15,0.18)
+    sky_mat.ground_horizon_color = Color(0.48,0.52,0.55)
+    sky_mat.sun_angle_max = 18.0
+    sky_mat.sun_curve = 0.12
+    sky.material = sky_mat
+    e.sky = sky
+    _box(Vector3(0, -0.5, 0), Vector3(44, 1, 44), Color(0.19, 0.21, 0.22), 0.95)
+    _floor_markings()
+    _industrial_details()
     for x in [-22.0, 22.0]:
-        _box(Vector3(x, 3, 0), Vector3(1, 6, 44), Color(0.24, 0.28, 0.32))
+        _box(Vector3(x, 3, 0), Vector3(1, 6, 44), Color(0.29, 0.32, 0.34), 0.8)
+        for z in range(-18,19,6):
+            _box(Vector3(x * 0.94, 3.1, z), Vector3(0.15, 5.5, 0.12), Color(0.17,0.2,0.22),0.7)
     for z in [-22.0, 22.0]:
-        _box(Vector3(0, 3, z), Vector3(44, 6, 1), Color(0.24, 0.28, 0.32))
+        _box(Vector3(0, 3, z), Vector3(44, 6, 1), Color(0.29, 0.32, 0.34), 0.8)
+        for x in range(-18,19,6):
+            _box(Vector3(x, 3.1, z * 0.94), Vector3(0.12, 5.5, 0.15), Color(0.17,0.2,0.22),0.7)
     # Industrial cover blocks and marked bomb sites.
-    for p in [Vector3(-7,1, -5), Vector3(6,1,4), Vector3(0,1,10), Vector3(11,1,-9), Vector3(-12,1,9)]:
-        _box(p, Vector3(3,2,3), Color(0.32,0.36,0.4))
+    for p in [Vector3(-7,1,-5), Vector3(6,1,4), Vector3(0,1,10), Vector3(11,1,-9), Vector3(-12,1,9)]:
+        _box(p, Vector3(3,2,3), Color(0.38,0.4,0.39), 0.78)
+        _box(p + Vector3(0,1.08,0), Vector3(3.08,0.12,3.08), Color(0.22,0.25,0.27),0.55)
     _box(Vector3(-14,0.02,-14), Vector3(7,0.04,7), Color(0.12,0.28,0.2))
     _box(Vector3(14,0.02,14), Vector3(7,0.04,7), Color(0.28,0.2,0.12))
     _label_world("SITE A", Vector3(-14,0.1,-14), Color(0.25,1,0.55))
     _label_world("SITE B", Vector3(14,0.1,14), Color(1,0.7,0.25))
 
-func _box(pos: Vector3, size: Vector3, color: Color) -> void:
+func _box(pos: Vector3, size: Vector3, color: Color, rough: float = 0.82) -> void:
     var body := StaticBody3D.new()
     body.position = pos
     var mesh := MeshInstance3D.new()
@@ -65,7 +99,9 @@ func _box(pos: Vector3, size: Vector3, color: Color) -> void:
     mesh.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
-    mat.roughness = 0.82
+    mat.roughness = rough
+    mat.metallic = 0.12
+    mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     mesh.material_override = mat
     body.add_child(mesh)
     var col := CollisionShape3D.new()
@@ -74,6 +110,22 @@ func _box(pos: Vector3, size: Vector3, color: Color) -> void:
     col.shape = shape
     body.add_child(col)
     add_child(body)
+
+func _floor_markings() -> void:
+    for i in range(-18,19,3):
+        _box(Vector3(i,0.012,0),Vector3(0.035,0.025,42),Color(0.25,0.27,0.28),0.95)
+    for z in [-8.0,8.0]:
+        _box(Vector3(0,0.025,z),Vector3(42,0.04,0.07),Color(0.78,0.63,0.25),0.9)
+    for x in [-14.0,14.0]:
+        _box(Vector3(x,0.04,0),Vector3(0.12,0.08,42),Color(0.75,0.62,0.27),0.85)
+
+func _industrial_details() -> void:
+    for z in [-15.0,-5.0,5.0,15.0]:
+        _box(Vector3(-20,5.4,z),Vector3(0.5,0.25,5),Color(0.12,0.15,0.18),0.45)
+        _box(Vector3(20,5.4,z),Vector3(0.5,0.25,5),Color(0.12,0.15,0.18),0.45)
+    for p in [Vector3(-18,0.9,-12),Vector3(18,0.9,-12),Vector3(-18,0.9,12),Vector3(18,0.9,12)]:
+        _box(p,Vector3(1.2,1.8,1.2),Color(0.26,0.3,0.31),0.65)
+        _box(p+Vector3(0,0.96,0),Vector3(1.3,0.12,1.3),Color(0.72,0.54,0.22),0.45)
 
 func _label_world(text_value: String, pos: Vector3, color: Color) -> void:
     var label := Label3D.new()
@@ -113,15 +165,34 @@ func _build_bots() -> void:
         col.shape = cap
         bot.add_child(col)
         var mesh := MeshInstance3D.new()
-        var m := CapsuleMesh.new()
-        m.radius = 0.42
-        m.height = 1.8
-        mesh.mesh = m
-        var mat := StandardMaterial3D.new()
-        mat.albedo_color = Color(0.78, 0.19, 0.13)
-        mat.roughness = 0.65
-        mesh.material_override = mat
+        var torso := MeshInstance3D.new()
+        var torso_mesh := BoxMesh.new()
+        torso_mesh.size = Vector3(0.62,0.72,0.38)
+        torso.mesh = torso_mesh
+        torso.position.y = 0.05
+        var armor := StandardMaterial3D.new()
+        armor.albedo_color = Color(0.19,0.24,0.28)
+        armor.roughness = 0.68
+        torso.material_override = armor
+        bot.add_child(torso)
+        mesh.mesh = SphereMesh.new()
+        mesh.scale = Vector3(0.28,0.28,0.28)
+        mesh.position.y = 0.62
+        var headmat := StandardMaterial3D.new()
+        headmat.albedo_color = Color(0.68,0.48,0.35)
+        headmat.roughness = 0.72
+        mesh.material_override = headmat
         bot.add_child(mesh)
+        var legs := MeshInstance3D.new()
+        var legmesh := BoxMesh.new()
+        legmesh.size = Vector3(0.5,0.7,0.3)
+        legs.mesh = legmesh
+        legs.position.y = -0.52
+        var legmat := StandardMaterial3D.new()
+        legmat.albedo_color = Color(0.11,0.14,0.17)
+        legmat.roughness = 0.85
+        legs.material_override = legmat
+        bot.add_child(legs)
         var marker := Label3D.new()
         marker.text = "BOT"
         marker.position.y = 1.25
