@@ -1,0 +1,48 @@
+name: Build StrikeMobile Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'godot/**'
+      - '.github/workflows/build-godot-android.yml'
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest"
+      - name: Install Godot 4.3 and export templates
+        run: |
+          mkdir -p "$HOME/.local/bin" "$HOME/.config/godot"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O godot.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q templates.tpz -d templates_unpacked
+          cp templates_unpacked/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cp templates_unpacked/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
+      - name: Configure Godot Android export
+        run: |
+          godot --headless --editor --path godot --quit
+          godot --headless --path godot --export-debug "Android" ../build/StrikeMobile.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StrikeMobile-Android-APK
+          path: build/StrikeMobile.apk
+          if-no-files-found: error
+          retention-days: 14
