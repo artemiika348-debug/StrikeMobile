@@ -127,23 +127,6 @@ func _industrial_details() -> void:
         _box(p,Vector3(1.2,1.8,1.2),Color(0.26,0.3,0.31),0.65)
         _box(p+Vector3(0,0.96,0),Vector3(1.3,0.12,1.3),Color(0.72,0.54,0.22),0.45)
 
-func _floor_markings() -> void:
-    for i in range(-18,19,3):
-        _box(Vector3(i,0.012,0),Vector3(0.035,0.025,42),Color(0.25,0.27,0.28),0.95)
-    for z in [-8.0,8.0]:
-        _box(Vector3(0,0.025,z),Vector3(42,0.04,0.07),Color(0.78,0.63,0.25),0.9)
-    for x in [-14.0,14.0]:
-        _box(Vector3(x,0.04,0),Vector3(0.12,0.08,42),Color(0.75,0.62,0.27),0.85
-)
-
-func _industrial_details() -> void:
-    for z in [-15.0,-5.0,5.0,15.0]:
-        _box(Vector3(-20,5.4,z),Vector3(0.5,0.25,5),Color(0.12,0.15,0.18),0.45)
-        _box(Vector3(20,5.4,z),Vector3(0.5,0.25,5),Color(0.12,0.15,0.18),0.45)
-    for p in [Vector3(-18,0.9,-12),Vector3(18,0.9,-12),Vector3(-18,0.9,12),Vector3(18,0.9,12)]:
-        _box(p,Vector3(1.2,1.8,1.2),Color(0.26,0.3,0.31),0.65)
-        _box(p+Vector3(0,0.96,0),Vector3(1.3,0.12,1.3),Color(0.72,0.54,0.22),0.45)
-
 func _label_world(text_value: String, pos: Vector3, color: Color) -> void:
     var label := Label3D.new()
     label.text = text_value
