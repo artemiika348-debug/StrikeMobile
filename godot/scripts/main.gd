@@ -9,6 +9,7 @@ var ammo := 30
 var reserve := 90
 var started := false
 var fire_timer := 0.0
+var bot_attack_timer := 0.0
 var look_touch := -1
 var move_touch := -1
 var move_origin := Vector2.ZERO
@@ -219,6 +220,7 @@ func _process(delta: float) -> void:
     if not started:
         return
     fire_timer -= delta
+    bot_attack_timer -= delta
     _update_hud()
     if bots.is_empty():
         started = false
@@ -234,6 +236,9 @@ func _process(delta: float) -> void:
         if d.length() > 2.2:
             bot.velocity = d.normalized() * 1.6
             bot.move_and_slide()
+        elif bot_attack_timer <= 0.0:
+            hp = max(0, hp - 10)
+            bot_attack_timer = 0.8
         bot.look_at(Vector3(player.global_position.x,bot.global_position.y,player.global_position.z),Vector3.UP)
 
 func _physics_process(delta: float) -> void:
