@@ -37,6 +37,7 @@ jobs:
           unzip -q templates.tpz -d templates_unpacked
           cp templates_unpacked/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
           cp templates_unpacked/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cp templates_unpacked/templates/android_source.zip "$HOME/.local/share/godot/export_templates/4.3.stable/"
       - name: Import project and export APK
         run: |
           godot --headless --editor --path godot --quit
