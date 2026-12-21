@@ -14,7 +14,7 @@ namespace StrikeMobile {
         public float joystickRadius = 90f;
 
         void Update() {
-            LookDelta = Vector2.zero; JumpPressed = false; ReloadPressed = false;
+            LookDelta = Vector2.zero;
             if (Input.touchCount == 0) { Move = Vector2.zero; moveFinger = lookFinger = -1; return; }
             for (int i=0;i<Input.touchCount;i++) {
                 Touch t=Input.GetTouch(i);
@@ -33,6 +33,7 @@ namespace StrikeMobile {
                 }
             }
         }
+        void LateUpdate(){ JumpPressed=false; ReloadPressed=false; }
         public void SetFire(bool value) => FireHeld=value;
         public void SetCrouch(bool value) => Crouch=value;
         public void PressJump() => JumpPressed=true;
