@@ -388,7 +388,7 @@ func _shoot() -> void:
                 break
 
 func _reload() -> void:
-    var n := min(30 - ammo,reserve)
+    var n: int = mini(30 - ammo, reserve)
     ammo += n
     reserve -= n
 
