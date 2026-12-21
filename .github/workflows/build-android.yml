@@ -29,9 +29,7 @@ jobs:
           buildName: StrikeMobile
           buildMethod: StrikeMobile.Editor.BuildScript.BuildAndroid
           buildsPath: build
-          androidAppBundle: false
           androidVersionCode: 1
-          androidVersionName: 0.1.0
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
